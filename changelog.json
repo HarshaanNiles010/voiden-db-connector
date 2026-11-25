@@ -1,0 +1,18 @@
+[
+  {
+    "version": "0.1.0",
+    "date": "2026-11-18",
+    "title": "First Release",
+    "description": "Connect to Postgres, MySQL and SQLite from a .void file, browse tables and run SQL next to your API requests.",
+    "changes": {
+      "Added": [
+        "Database block (/database): a connection string for Postgres, MySQL/MariaDB or SQLite, with Test and a table browser",
+        "SQL block (/sql): run with the Run button or Cmd/Ctrl+Enter, results as a table with row count and timing",
+        "{{variables}} in connection strings and SQL, resolved from the active environment in the main process",
+        "Table browser with a column list per table and a Query link that starts a SELECT for that table",
+        "Copy results as CSV or JSON",
+        "SQLite uses Node's built-in driver, so there is nothing to install"
+      ]
+    }
+  }
+]

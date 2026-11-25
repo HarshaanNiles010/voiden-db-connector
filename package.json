@@ -1,0 +1,37 @@
+{
+  "name": "voiden-db-connector",
+  "version": "0.1.0",
+  "type": "module",
+  "private": false,
+  "description": "Connect to Postgres, MySQL and SQLite from a .void file: browse tables, run SQL and see the results next to your API requests",
+  "main": "./src/plugin.ts",
+  "scripts": {
+    "build": "node build.mjs && node build-main.mjs",
+    "build:main": "node build-main.mjs",
+    "zip": "node zip.mjs",
+    "release": "node build.mjs && node build-main.mjs && node generate-manifest.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@voiden/sdk": ">=1.1.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^18.2.0",
+    "@voiden/sdk": "1.1.1",
+    "esbuild": "^0.20.0",
+    "lucide-react": "^0.474.0",
+    "typescript": "^5.0.0",
+    "vite": "^5.0.0",
+    "vitest": "^1.6.0"
+  },
+  "license": "Apache-2.0"
+}

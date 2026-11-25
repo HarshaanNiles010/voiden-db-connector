@@ -1,0 +1,43 @@
+{
+  "id": "voiden-db-connector",
+  "name": "Database Connector",
+  "description": "Run SQL against Postgres, MySQL and SQLite from a .void file, like any other request: write the query in the file, see results, tables and connection details in the response panel",
+  "version": "0.1.0",
+  "voidenVersion": ">=2.4.2",
+  "author": "Voiden Community",
+  "icon": "Database",
+  "type": "community",
+  "priority": 40,
+  "readme": "Type /database in a .void file to add a database request: a connection URL (postgres://, mysql:// or sqlite:./file.db — {{variables}} work, so passwords stay out of the file) and an SQL block. Write SQL in the SQL block and press Run or Cmd/Ctrl+Enter: it runs on the open connection (reconnecting only when needed) and the result opens in the response panel, with Results, Tables and Connection tabs. In Tables, Query writes a SELECT into the SQL block and runs it. Separate requests with a request separator; a request with only an SQL block uses the first database block in the file.",
+  "mainProcess": true,
+  "permissions": [],
+  "capabilities": {
+    "blocks": {
+      "owns": ["db-connection", "db-query", "db-response"],
+      "allowExtensions": false,
+      "description": "A connection URL block, an SQL block, and the response view"
+    },
+    "requestPipeline": {
+      "buildHandler": true,
+      "responseHandler": true,
+      "streamingHandler": false,
+      "description": "Builds `sql` requests and renders their responses; the main process registers the `sql` executor"
+    },
+    "slashCommands": {
+      "groups": [
+        {
+          "name": "database",
+          "commands": ["Insert Database Request", "Insert SQL Query"]
+        }
+      ]
+    }
+  },
+  "features": [
+    "Postgres, MySQL/MariaDB and SQLite (SQLite uses Node's built-in driver, nothing to install)",
+    "Runs through the normal request flow: Run button, Cmd/Ctrl+Enter, response panel",
+    "{{variables}} in the URL and SQL, resolved in the main process from the environment and folder .env files",
+    "Response panel with Results, Tables (schemas and columns) and Connection tabs",
+    "Copy results as CSV or JSON, or copy a SELECT for any table",
+    "Nothing but the URL and SQL is saved in the .void file"
+  ]
+}
