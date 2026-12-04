@@ -169,6 +169,7 @@ export default function createDbConnectorMainPlugin(ctx: ContextWithExecutors): 
         queryMs,
         result,
         sql: rawSql.trim() || undefined,
+        name: String(requestState?.name ?? '').trim().slice(0, 200) || undefined,
         label: redact(rawConnection, rawConnection),
         session: openSession({ driver, connection, projectPath: ectx.projectPath }),
       };

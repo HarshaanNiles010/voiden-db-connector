@@ -20,6 +20,7 @@ import { PROTOCOL } from './lib/types';
 import { CONNECTION_NODE, QUERY_NODE, RESPONSE_NODE, readSqlRequest, sectionHasNode } from './ui/docUtils';
 import { ensureStyles, removeStyles } from './ui/styles';
 import { sqlHighlight } from './ui/sqlHighlight';
+import { rememberResult } from './ui/resultStore';
 import { DbConnectionHelp, DbQueryHelp } from './help';
 
 type PluginContext = CorePluginContext & {
@@ -76,7 +77,7 @@ export default function createDbConnectorPlugin(context: PluginContext) {
           ? helpers.createNewRequestObject({ method: 'SQL', url: parts.connection ?? MISSING_CONNECTION })
           : { ...request, method: 'SQL', url: parts.connection ?? MISSING_CONNECTION, headers: [], params: [], path_params: [] };
 
-        return { ...base, protocolType: PROTOCOL, sql: parts.sql };
+        return { ...base, protocolType: PROTOCOL, sql: parts.sql, name: parts.name };
       });
 
       // Every protocol renders its own response doc; openVoidenTab is also
@@ -87,6 +88,14 @@ export default function createDbConnectorPlugin(context: PluginContext) {
         const statusCode = response.statusCode ?? response.status ?? 0;
         const failed = statusCode === 0 || !!response.error;
         const bodyRaw = typeof response.body === 'string' ? response.body : response.body ? JSON.stringify(response.body) : '';
+        if (!failed) {
+          try {
+            const body = JSON.parse(bodyRaw);
+            if (body?.ok && body.result) rememberResult(body.name, response.__sectionIndex ?? 0, body);
+          } catch {
+            // Not JSON: nothing to compare; the response view shows the error.
+          }
+        }
 
         const responseDoc: any = {
           type: 'doc',
