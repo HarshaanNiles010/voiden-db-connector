@@ -30,7 +30,6 @@ Separate requests with a request separator, like any other requests. Each reques
 
 - Shows at most 1000 rows per query. The full result is still read from the database, so add a `LIMIT` for big tables.
 - Queries time out after 2 minutes. There's no cancel yet.
-- The SQL editor has no SQL syntax highlighting yet.
 - The Runner CLI doesn't run SQL requests yet.
 - No SSH tunnels.
 
