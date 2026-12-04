@@ -1,6 +1,6 @@
 {
   "name": "voiden-db-connector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "private": false,
   "description": "Connect to Postgres, MySQL and SQLite from a .void file: browse tables, run SQL and see the results next to your API requests",

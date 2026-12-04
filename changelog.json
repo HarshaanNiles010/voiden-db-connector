@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.2.0",
+    "date": "2026-12-04",
+    "title": "Highlighting, named queries and Compare",
+    "description": "SQL syntax highlighting, names for SQL blocks, and a Compare tab to put two queries' results side by side.",
+    "changes": {
+      "Added": [
+        "SQL syntax highlighting in the SQL block (keywords, strings, identifiers, numbers, comments), using the theme's colours",
+        "Name an SQL block by clicking its title; the name is saved in the file and shown in the response",
+        "Compare tab in the response panel: this query's rows next to another SQL request's last result, with rows only one side has highlighted"
+      ]
+    }
+  },
+  {
     "version": "0.1.0",
     "date": "2026-11-18",
     "title": "First Release",
