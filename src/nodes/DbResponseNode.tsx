@@ -19,8 +19,10 @@ import type { SchemaTable, SqlResponseBody } from '../lib/types';
 import { fetchSchema } from '../ui/api';
 import { RESPONSE_NODE, writeQueryToFile } from '../ui/docUtils';
 import { ResultsTable, plural } from './ResultsTable';
+import { diffRows } from '../lib/compare';
+import { resultKey, useStoredResults } from '../ui/resultStore';
 
-type Tab = 'results' | 'tables' | 'connection';
+type Tab = 'results' | 'tables' | 'connection' | 'compare';
 
 const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
 
@@ -135,6 +137,63 @@ function TablesTab({ session, driver, onQuery }: { session: string; driver: Driv
   );
 }
 
+/** This query's rows next to another query's, rows only one side has highlighted. */
+function CompareTab({ selfKey, body }: { selfKey: string; body: SqlResponseBody }) {
+  const others = useStoredResults().filter((r) => r.key !== selfKey);
+  const [otherKey, setOtherKey] = React.useState<string>('');
+  const other = others.find((r) => r.key === otherKey) ?? others[others.length - 1];
+
+  if (!body.result) return <div className="vdb-hint vdb-muted">Run SQL in this request first.</div>;
+  if (!other?.body.result) {
+    return (
+      <div className="vdb-hint vdb-muted">
+        Nothing to compare yet. Run another SQL request (name it in its SQL block header), then pick it here.
+      </div>
+    );
+  }
+
+  const a = body.result;
+  const b = other.body.result;
+  const diff = diffRows(a, b);
+  const sides: [string, SqlResponseBody, Set<number>, string][] = [
+    [selfKey, body, diff.onlyA, 'vdb-row-only-a'],
+    [other.key, other.body, diff.onlyB, 'vdb-row-only-b'],
+  ];
+
+  return (
+    <div>
+      <div className="vdb-results-bar">
+        <span className="vdb-muted">Compare with</span>
+        <select className="vdb-select" value={other.key} onChange={(e) => setOtherKey(e.target.value)}>
+          {others.map((r) => (
+            <option key={r.key} value={r.key}>
+              {r.key}
+            </option>
+          ))}
+        </select>
+        <span className="vdb-spacer" />
+        <span className="vdb-muted">
+          {diff.onlyA.size || diff.onlyB.size
+            ? `${plural(diff.onlyA.size, 'row')} only here · ${plural(diff.onlyB.size, 'row')} only in ${other.key}`
+            : 'Same rows'}
+          {diff.shared.length < Math.max(a.columns.length, b.columns.length) &&
+            ` · matched on ${plural(diff.shared.length, 'shared column')}`}
+        </span>
+      </div>
+      <div className="vdb-compare">
+        {sides.map(([label, sideBody, only, cls]) => (
+          <div className="vdb-compare-side" key={label}>
+            <div className="vdb-compare-title vdb-mono" title={sideBody.sql}>
+              {label}
+            </div>
+            <ResultsTable result={sideBody.result!} queryMs={sideBody.queryMs} rowClass={(r) => (only.has(r) ? cls : undefined)} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** One header row of labels, one row of values. */
 function ConnectionTab({ body, queryMs }: { body: SqlResponseBody; queryMs?: number }) {
   const c = body.connection;
@@ -214,12 +273,14 @@ export const createDbResponseNode = (
       ['tables', 'Tables'],
       ['connection', 'Connection'],
     ];
+    if (body.result?.columns.length) tabs.push(['compare', 'Compare']);
 
     return (
       <NodeViewWrapper contentEditable={false}>
         <div className="vdb-block">
           <div className="vdb-tabs">
             <span className="vdb-pill">{body.result ? (body.result.command ?? 'OK') : 'Connected'}</span>
+            {body.name && <span className="vdb-name">{body.name}</span>}
             <span className="vdb-label vdb-mono" title={body.label}>
               {body.label}
             </span>
@@ -271,6 +332,7 @@ export const createDbResponseNode = (
           )}
           {tab === 'tables' && <TablesTab session={body.session} driver={body.driver} onQuery={queryFromTable} />}
           {tab === 'connection' && <ConnectionTab body={body} queryMs={body.queryMs} />}
+          {tab === 'compare' && <CompareTab selfKey={resultKey(body.name, sectionIndex)} body={body} />}
         </div>
       </NodeViewWrapper>
     );

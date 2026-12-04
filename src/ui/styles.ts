@@ -36,6 +36,17 @@ const STYLES = `
 .vdb-ok{color:${success}}
 .vdb-err{color:${error};white-space:pre-wrap;word-break:break-word;font-family:${mono}}
 .vdb-editor{border-top:1px solid ${line}}
+.vdb-name-input{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit;background:transparent;border:1px solid transparent;border-radius:3px;padding:0 3px;margin-left:-4px;outline:none;max-width:40ch}
+.vdb-name-input::placeholder{color:inherit;text-transform:uppercase}
+.vdb-name-input:not([readonly]):hover{border-color:${line}}
+.vdb-name-input:focus{border-color:${primary}}
+.vdb-name{flex:none;font-size:12px;font-weight:600;margin-right:6px}
+.vdb-select{background:var(--editor-bg);color:inherit;border:1px solid ${line};border-radius:4px;height:24px;font-size:12px;padding:0 6px}
+.vdb-compare{display:flex;flex-wrap:wrap}
+.vdb-compare-side{flex:1 1 320px;min-width:0;border-right:1px solid ${line}}
+.vdb-compare-title{padding:5px 10px;font-size:12px;font-weight:600;border-bottom:1px solid ${line}}
+.vdb-table tr.vdb-row-only-a td{background:${mix(error, 12)}}
+.vdb-table tr.vdb-row-only-b td{background:${mix(success, 12)}}
 .vdb-editor .vdb-sql-keyword{color:var(--syntax-keyword, #c586c0)}
 .vdb-editor .vdb-sql-string{color:var(--syntax-string, #ce9178)}
 .vdb-editor .vdb-sql-ident{color:var(--syntax-entity, #9cdcfe)}

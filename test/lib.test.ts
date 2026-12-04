@@ -195,3 +195,35 @@ describe('sqlTokens', () => {
     expect(kinds(`/* abc\nselect`)).toEqual([[`/* abc\nselect`, 'comment']]);
   });
 });
+
+import { diffRows } from '../src/lib/compare';
+
+describe('diffRows', () => {
+  const r = (columns: string[], rows: any[][]) => ({ columns, rows, rowCount: rows.length, truncated: false });
+
+  it('matches rows regardless of order and counts duplicates', () => {
+    const d = diffRows(r(['id'], [[1], [2], [2]]), r(['id'], [[2], [3], [1]]));
+    expect([...d.onlyA]).toEqual([2]);
+    expect([...d.onlyB]).toEqual([1]);
+  });
+
+  it('matches on shared columns only, by name', () => {
+    const d = diffRows(r(['id', 'name'], [[1, 'a']]), r(['name', 'id', 'extra'], [['a', 1, true]]));
+    expect(d.shared).toEqual(['id', 'name']);
+    expect(d.onlyA.size + d.onlyB.size).toBe(0);
+  });
+
+  it('marks everything different when no columns are shared', () => {
+    const d = diffRows(r(['a'], [[1]]), r(['b'], [[1], [2]]));
+    expect([...d.onlyA]).toEqual([0]);
+    expect([...d.onlyB]).toEqual([0, 1]);
+  });
+});
+
+describe('readSqlRequest name', () => {
+  it('reads the SQL block name, trimmed, or leaves it out', () => {
+    const named = { content: [{ type: 'db-query', attrs: { sql: 'SELECT 1', name: ' Active users ' } }] };
+    expect(readSqlRequest(named)?.name).toBe('Active users');
+    expect(readSqlRequest({ content: [{ type: 'db-query', attrs: { sql: 'x', name: '  ' } }] })?.name).toBeUndefined();
+  });
+});

@@ -6,7 +6,7 @@ Adds two blocks for querying databases from a .void file. A section with these b
   - `postgres://user:pass@host:5432/db` (also `postgresql://`; `?sslmode=require` works)
   - `mysql://user:pass@host:3306/db` or `mariadb://…`
   - `sqlite:./relative/to/project.db`, `sqlite:/absolute/path.db` or `:memory:`
-- `db-query` (inserted with `/sql`): one attribute, `sql`. It runs against the `db-connection` in the same request; a request without one fails and asks for a database block (link one to reuse a connection). One `db-connection` and one `db-query` per request. Several statements separated by `;` run in order on one connection; the result of the last one is shown.
+- `db-query` (inserted with `/sql`): attributes `sql` and an optional `name` (a label the user edits in the block header; shown in the response and used to pick queries in Compare). It runs against the `db-connection` in the same request; a request without one fails and asks for a database block (link one to reuse a connection). One `db-connection` and one `db-query` per request. Several statements separated by `;` run in order on one connection; the result of the last one is shown.
 
 In the file they are saved as YAML blocks:
 

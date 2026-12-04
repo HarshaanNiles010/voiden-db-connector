@@ -28,10 +28,12 @@ export function ResultsTable({
   result,
   queryMs,
   onCopied,
+  rowClass,
 }: {
   result: QueryResult;
   queryMs?: number;
   onCopied?: (what: string) => void;
+  rowClass?: (row: number) => string | undefined;
 }) {
   const timing = queryMs !== undefined ? ` · ${queryMs} ms` : '';
   const copy = async (kind: 'csv' | 'json') => {
@@ -86,7 +88,7 @@ export function ResultsTable({
           </thead>
           <tbody>
             {result.rows.map((row, r) => (
-              <tr key={r}>
+              <tr key={r} className={rowClass?.(r)}>
                 <td className="vdb-rownum">{r + 1}</td>
                 {row.map((v, i) => (
                   <CellView key={i} value={v} />

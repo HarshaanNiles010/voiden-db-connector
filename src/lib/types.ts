@@ -38,6 +38,8 @@ export interface SqlResponseBody {
   result?: QueryResult;
   /** The SQL the request ran (from the db-query block). */
   sql?: string;
+  /** The SQL block's name, when the user gave it one. */
+  name?: string;
   /** The connection URL as written, password masked. */
   label: string;
   /** Token for the query/schema IPC handlers. Expires when Voiden restarts. */

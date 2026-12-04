@@ -2,7 +2,7 @@
  * db-query block: the SQL for a request, like a request body. Run with the
  * Run button or Cmd/Ctrl+Enter; results show in the response panel.
  *
- * Saved attrs: `sql` only.
+ * Saved attrs: `sql` and an optional `name` (edited in the header).
  */
 
 import React from 'react';
@@ -28,7 +28,23 @@ export const createDbQueryNode = (
       <NodeViewWrapper contentEditable={false}>
         <div className="vdb-block">
           <RequestBlockHeader
-            title="SQL"
+            // The host renders title as-is, so an input makes the block name editable in place.
+            title={
+              <input
+                className="vdb-name-input"
+                value={node.attrs.name ?? ''}
+                placeholder="SQL"
+                aria-label="SQL block name"
+                title={editable ? 'Name this query (used in the response and in Compare)' : undefined}
+                readOnly={!editable}
+                size={Math.max(3, (node.attrs.name ?? '').length + 1)}
+                onChange={(e) => updateAttributes({ name: e.target.value })}
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+                  if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
+                }}
+              />
+            }
             withBorder={false}
             editor={editor}
             importedDocumentId={node.attrs.importedFrom}
@@ -63,6 +79,7 @@ export const createDbQueryNode = (
     addAttributes() {
       return {
         sql: { default: '' },
+        name: { default: '' },
         importedFrom: { default: undefined },
       };
     },

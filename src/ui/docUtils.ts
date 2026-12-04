@@ -26,6 +26,7 @@ function findFirst(nodes: any[] | undefined, type: string): any | undefined {
 export interface SqlRequestParts {
   connection: string | undefined;
   sql: string;
+  name?: string;
 }
 
 /**
@@ -44,6 +45,7 @@ export function readSqlRequest(sectionJson: any): SqlRequestParts | null {
   return {
     connection: typeof connection === 'string' && connection.trim() ? connection.trim() : undefined,
     sql: String(queryNode?.attrs?.sql ?? ''),
+    name: String(queryNode?.attrs?.name ?? '').trim() || undefined,
   };
 }
 
