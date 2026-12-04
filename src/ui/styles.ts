@@ -36,6 +36,11 @@ const STYLES = `
 .vdb-ok{color:${success}}
 .vdb-err{color:${error};white-space:pre-wrap;word-break:break-word;font-family:${mono}}
 .vdb-editor{border-top:1px solid ${line}}
+.vdb-editor .vdb-sql-keyword{color:var(--syntax-keyword, #c586c0)}
+.vdb-editor .vdb-sql-string{color:var(--syntax-string, #ce9178)}
+.vdb-editor .vdb-sql-ident{color:var(--syntax-entity, #9cdcfe)}
+.vdb-editor .vdb-sql-number{color:var(--syntax-constant, #b5cea8)}
+.vdb-editor .vdb-sql-comment{color:${muted};font-style:italic}
 .vdb-results{border-top:1px solid ${line}}
 .vdb-results-bar{display:flex;align-items:center;gap:10px;padding:5px 10px;font-size:12px;border-bottom:1px solid ${line}}
 .vdb-results-bar .vdb-spacer{flex:1}

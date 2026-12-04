@@ -19,6 +19,7 @@ import { createDbResponseNode } from './nodes/DbResponseNode';
 import { PROTOCOL } from './lib/types';
 import { CONNECTION_NODE, QUERY_NODE, RESPONSE_NODE, readSqlRequest, sectionHasNode } from './ui/docUtils';
 import { ensureStyles, removeStyles } from './ui/styles';
+import { sqlHighlight } from './ui/sqlHighlight';
 import { DbConnectionHelp, DbQueryHelp } from './help';
 
 type PluginContext = CorePluginContext & {
@@ -44,6 +45,7 @@ export default function createDbConnectorPlugin(context: PluginContext) {
       const useSendRequest = ctx.ui.hooks?.useSendRestRequest;
       context.registerVoidenExtension(createDbConnectionNode(NodeViewWrapper, RequestBlockHeader, useSendRequest));
       context.registerVoidenExtension(createDbQueryNode(NodeViewWrapper, RequestBlockHeader, CodeEditor, useSendRequest));
+      ctx.registerCodemirrorExtension?.(sqlHighlight);
       const getFileEditor = () => context.project.getActiveEditor('voiden');
       context.registerVoidenExtension(createDbResponseNode(NodeViewWrapper, getFileEditor, showToast));
 
@@ -161,6 +163,7 @@ export default function createDbConnectorPlugin(context: PluginContext) {
     },
 
     onunload: async () => {
+      ctx.unregisterCodemirrorExtension?.(sqlHighlight);
       removeStyles();
     },
 

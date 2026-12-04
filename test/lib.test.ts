@@ -174,3 +174,24 @@ describe('sectionHasNode', () => {
     expect(sectionHasNode(fakeEditor(doc, 7), 'db-connection')).toBe(false);
   });
 });
+
+import { sqlTokens } from '../src/lib/sqlTokens';
+
+describe('sqlTokens', () => {
+  const kinds = (sql: string) => sqlTokens(sql).map((t) => [sql.slice(t.from, t.to), t.kind]);
+
+  it('marks keywords, strings, identifiers, numbers and comments', () => {
+    expect(kinds(`SELECT "id", name FROM users WHERE age > 21 -- adults`)).toEqual([
+      ['SELECT', 'keyword'], ['"id"', 'ident'], ['FROM', 'keyword'], ['WHERE', 'keyword'], ['21', 'number'], ['-- adults', 'comment'],
+    ]);
+  });
+
+  it('does not match keywords inside strings or comments', () => {
+    expect(kinds(`'select it''s' /* from */`)).toEqual([[`'select it''s'`, 'string'], ['/* from */', 'comment']]);
+  });
+
+  it('runs unterminated strings and comments to the end', () => {
+    expect(kinds(`'abc`)).toEqual([[`'abc`, 'string']]);
+    expect(kinds(`/* abc\nselect`)).toEqual([[`/* abc\nselect`, 'comment']]);
+  });
+});
